@@ -26,7 +26,8 @@ setMethod(
     
     ## pre-management of graphics parameters      
     oldparamadeg <- adegpar()
-    on.exit(adegpar(oldparamadeg))
+    oldmodified <- get("padegraphic.modified", envir = .ADEgEnv)
+    on.exit(.restoreAdegPar(oldparamadeg, oldmodified))
     adegtot <- adegpar(object@adeg.par)
     
     ## prepare grid
@@ -43,7 +44,7 @@ setMethod(
     ## change default for some parameters
     if(adegtot$pgrid$draw || adegtot$paxes$draw)
       object@s.misc$backgrid <- getgrid(adegtot$pgrid$nint)      
-    if(is.null(object@adeg.par$ppoints$cex))
+    if(.isUnsetAdegPar(object@adeg.par, "ppoints.cex", oldmodified))
       adegtot$ppoints$cex <- 0
     
     ## object modification before calling inherited method

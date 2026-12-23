@@ -29,7 +29,8 @@ setMethod(
     
     ## pre-management of graphics parameters      
     oldparamadeg <- adegpar()
-    on.exit(adegpar(oldparamadeg))
+    oldmodified <- get("padegraphic.modified", envir = .ADEgEnv)
+    on.exit(.restoreAdegPar(oldparamadeg, oldmodified))
     adegtot <- adegpar(object@adeg.par)
     
     if(object@data$storeData) {
@@ -43,10 +44,10 @@ setMethod(
     }
     
     ## change default for some parameters
-    if(is.null(object@adeg.par$porigin$include) & (any(names(object@g.args) %in% c("Sp", "nbobject"))))
+    if(.isUnsetAdegPar(object@adeg.par, "porigin.include", oldmodified) & (any(names(object@g.args) %in% c("Sp", "nbobject"))))
       adegtot$porigin$include <- FALSE
     
-    if(any(adegtot$plabels$cex > 0) & is.null(object@adeg.par$plegend$drawKey)) ## if labels, no legend
+    if(any(adegtot$plabels$cex > 0) & .isUnsetAdegPar(object@adeg.par, "plegend.drawKey", oldmodified)) ## if labels, no legend
       adegtot$plegend$drawKey <- FALSE
     
     ## setting colors

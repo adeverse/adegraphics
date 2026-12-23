@@ -12,7 +12,8 @@ setMethod(
     
     ## pre-management of graphics parameters      
     oldparamadeg <- adegpar()
-    on.exit(adegpar(oldparamadeg))
+    oldmodified <- get("padegraphic.modified", envir = .ADEgEnv)
+    on.exit(.restoreAdegPar(oldparamadeg, oldmodified))
     adegtot <- adegpar(object@adeg.par)
     
     if(object@data$storeData) {
@@ -35,10 +36,10 @@ setMethod(
     object@s.misc$breaks.update <- breakstest(object@s.misc$breaks.update, z, n = length(object@s.misc$breaks.update))
     n <- length(object@s.misc$breaks.update)
     
-    if(is.null(object@adeg.par$ppoints$cex))
+    if(.isUnsetAdegPar(object@adeg.par, "ppoints.cex", oldmodified))
       adegtot$ppoints$cex <- 1
     
-    if(is.null(object@adeg.par$ppoints$alpha))
+    if(.isUnsetAdegPar(object@adeg.par, "ppoints.alpha", oldmodified))
       adegtot$ppoints$alpha <- 1
     
     if(is.null(labelsx))

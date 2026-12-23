@@ -12,11 +12,6 @@ multi.ax.S2 <- function(thecall) {
   thenewcall$pos <- eval(thenewcall$pos) - 3
   thenewcall$plot <- FALSE
 
-  if(thenewcall[[1]] == "s.value") {
-    if(is.null(thenewcall$psub.position))
-      thenewcall$psub.position <- "topleft"
-  }
-
   ## evaluate some arguments in the correct frame
   xax <- eval(thecall$xax, envir = sys.frame(sys.nframe() + thenewcall$pos + 2))
   yax <- eval(thecall$yax, envir = sys.frame(sys.nframe() + thenewcall$pos + 2)) 
@@ -47,7 +42,8 @@ multi.facets.S2 <- function(thecall, adepar, samelimits = TRUE) {
   listGraph <- list()
   
   oldparamadeg <- adegpar()
-  on.exit(adegpar(oldparamadeg))
+  oldmodified <- get("padegraphic.modified", envir = .ADEgEnv)
+  on.exit(.restoreAdegPar(oldparamadeg, oldmodified))
   adegtot <- adegpar(adepar)
   
   ## update some arguments in the newcall
@@ -125,8 +121,6 @@ multi.facets.S2 <- function(thecall, adepar, samelimits = TRUE) {
         breaks <- pretty(z, thenewcall$n)
         thenewcall$breaks <- breakstest(breaks, z, n = length(breaks))
       }
-      if(is.null(thenewcall$psub.position))
-        thenewcall$psub.position <- "topleft"
     }
    
     listGraph <- c(listGraph, do.call(as.character(thenewcall[[1]]), thenewcall[-1]))
@@ -164,11 +158,6 @@ multi.variables.S2 <- function(thecall, arg.vary) {
     thenewcall$psub.text <- colnames(dfvary)[j]
     if(thenewcall[[1]] == "s.class" || thenewcall[[1]] == "s.traject") {
       thenewcall$labels <- call("levels", call("as.factor", thenewcall[[arg.vary]]))
-    }
-
-    if(thenewcall[[1]] == "s.value") {
-      if(is.null(thenewcall$psub.position))
-        thenewcall$psub.position <- "topleft"
     }
     
     listGraph <- c(listGraph, do.call(as.character(thenewcall[[1]]), thenewcall[-1]))
@@ -241,7 +230,8 @@ multi.facets.C1 <- function(thecall, adepar, samelimits = TRUE) {
   listGraph <- list()
   
   oldparamadeg <- adegpar()
-  on.exit(adegpar(oldparamadeg))
+  oldmodified <- get("padegraphic.modified", envir = .ADEgEnv)
+  on.exit(.restoreAdegPar(oldparamadeg, oldmodified))
   adegtot <- adegpar(adepar)
   
   ## update some arguments in the newcall
@@ -415,7 +405,8 @@ multi.facets.S1 <- function(thecall, adepar, samelimits = TRUE) {
   listGraph <- list()
   
   oldparamadeg <- adegpar()
-  on.exit(adegpar(oldparamadeg))
+  oldmodified <- get("padegraphic.modified", envir = .ADEgEnv)
+  on.exit(.restoreAdegPar(oldparamadeg, oldmodified))
   adegtot <- adegpar(adepar)
   
   ## update some arguments in the newcall

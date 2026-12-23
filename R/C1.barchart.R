@@ -24,7 +24,8 @@ setMethod(
     
     ## pre-management of graphics parameters
     oldparamadeg <- adegpar()
-    on.exit(adegpar(oldparamadeg))
+    oldmodified <- get("padegraphic.modified", envir = .ADEgEnv)
+    on.exit(.restoreAdegPar(oldparamadeg, oldmodified))
     adegtot <- adegpar(object@adeg.par)
     
     if(object@data$storeData) {
@@ -37,11 +38,11 @@ setMethod(
     score <- as.matrix(score)[, 1]  ## to manage 'score' when it is a data.frame with only one column
     
     ## change default for some parameters
-    if(adegtot$p1d$horizontal && is.null(object@adeg.par$plabels$srt))
+    if(adegtot$p1d$horizontal && .isUnsetAdegPar(object@adeg.par, "plabels.srt", oldmodified))
       adegtot$plabels$srt <- 0
-    else if(!adegtot$p1d$horizontal && is.null(object@adeg.par$plabels$srt))
+    else if(!adegtot$p1d$horizontal && .isUnsetAdegPar(object@adeg.par, "plabels.srt", oldmodified))
       adegtot$plabels$srt <- 90
-    if(is.null(object@adeg.par$plabels$boxes$draw))
+    if(.isUnsetAdegPar(object@adeg.par, "plabels.boxes.draw", oldmodified))
       adegtot$plabels$boxes$draw <- FALSE
     adegtot$p1d$rug$draw <- FALSE
     

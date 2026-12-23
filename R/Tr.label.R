@@ -34,11 +34,12 @@ setMethod(
     
     ## pre-management of graphics parameters      
     oldparamadeg <- adegpar()
-    on.exit(adegpar(oldparamadeg))
+    oldmodified <- get("padegraphic.modified", envir = .ADEgEnv)
+    on.exit(.restoreAdegPar(oldparamadeg, oldmodified))
     adegtot <- adegpar(object@adeg.par)
     
     ## change default for some parameters
-    if((is.null(object@adeg.par$plabels$boxes$draw) & adegtot$plabels$optim) || (is.null(object@adeg.par$plabels$boxes$draw) & length(labels) > 1000))
+    if((.isUnsetAdegPar(object@adeg.par, "plabels.boxes.draw", oldmodified) & adegtot$plabels$optim) || (.isUnsetAdegPar(object@adeg.par, "plabels.boxes.draw", oldmodified) & length(labels) > 1000))
       adegtot$plabels$boxes$draw <- FALSE
     
     if(object@g.args$addmean) {

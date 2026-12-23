@@ -12,7 +12,8 @@ setMethod(
     
     ## pre-management of graphics parameters      
     oldparamadeg <- adegpar()
-    on.exit(adegpar(oldparamadeg))
+    oldmodified <- get("padegraphic.modified", envir = .ADEgEnv)
+    on.exit(.restoreAdegPar(oldparamadeg, oldmodified))
     adegtot <- adegpar(object@adeg.par)
     
     if(object@data$storeData) {
@@ -45,18 +46,18 @@ setMethod(
         stop(paste("not enough colors defined, at least ", (n - 1), " colors expected", sep = ""), call. = FALSE)
       adegtot$ppoints$col <- object@g.args$col[1:(n - 1)]  ## color given by the user
     } else {
-      if(is.null(object@adeg.par$ppoints$col))
+      if(.isUnsetAdegPar(object@adeg.par, "ppoints.col", oldmodified))
         adegtot$ppoints$col <- adegtot$ppalette$quanti(n - 1)
     }
     
     ## inspired by level.colors from lattice
     if(adegtot$plegend$drawColorKey)
       adegtot$ptable$y$pos <- "left"
-    if(is.null(object@adeg.par$pgrid$col))
+    if(.isUnsetAdegPar(object@adeg.par, "pgrid.col", oldmodified))
       adegtot$pgrid$col <- "black"
-    if(is.null(object@adeg.par$pgrid$lwd))
+    if(.isUnsetAdegPar(object@adeg.par, "pgrid.lwd", oldmodified))
       adegtot$pgrid$lwd <- 0.6
-    if(is.null(object@adeg.par$pgrid$draw))
+    if(.isUnsetAdegPar(object@adeg.par, "pgrid.draw", oldmodified))
       adegtot$pgrid$draw <- FALSE ## no cells border by default
     
     if(is.null(labelsx))

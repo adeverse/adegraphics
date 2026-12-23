@@ -28,7 +28,8 @@ setMethod(
     
     ## pre-management of graphics parameters      
     oldparamadeg <- adegpar()
-    on.exit(adegpar(oldparamadeg))
+    oldmodified <- get("padegraphic.modified", envir = .ADEgEnv)
+    on.exit(.restoreAdegPar(oldparamadeg, oldmodified))
     adegtot <- adegpar(object@adeg.par)
     
     ## change default for some parameters
@@ -38,7 +39,7 @@ setMethod(
     	if(is.null(object@adeg.par$parrows$angle) || (object@adeg.par$parrows$angle == 0))
 	      adegtot$parrows$angle <- oldparamadeg$parrows$angle
       
-    if(is.null(object@adeg.par$porigin$include) & (any(names(object@g.args) %in% c("Sp", "nbobject"))))
+    if(.isUnsetAdegPar(object@adeg.par, "porigin.include", oldmodified) & (any(names(object@g.args) %in% c("Sp", "nbobject"))))
       adegtot$porigin$include <- FALSE
     
     ## object modification before calling inherited method

@@ -6,8 +6,7 @@
 .ADEgEnv <- new.env()
 
 .onLoad <- function(libname, pkgname) {
-    assign("padegraphic",
-           list(p1d = list(horizontal = TRUE, reverse = FALSE, rug = list(draw = TRUE, tck = 0.5, margin = 0.07, line = TRUE)),
+    padegraphic <- list(p1d = list(horizontal = TRUE, reverse = FALSE, rug = list(draw = TRUE, tck = 0.5, margin = 0.07, line = TRUE)),
                 
                 parrows = list(angle = 15, ends = "last", length = 0.1),
                 
@@ -52,8 +51,10 @@
                               y = list(srt = 90, pos = "right", tck = 5, adj = NA),
                               margin = list(bottom = 5, left = 5, top = 5, right = 5))
                 
-                ),
-           envir = .ADEgEnv)
+                )
+    assign("padegraphic", padegraphic, envir = .ADEgEnv)
+    assign("padegraphic.default", padegraphic, envir = .ADEgEnv)
+    assign("padegraphic.modified", character(0L), envir = .ADEgEnv)
     
     assign("adegtheme",
            list(layout.heights = list(

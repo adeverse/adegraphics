@@ -28,7 +28,8 @@ setMethod(
     
     ## pre-management of graphics parameters      
     oldparamadeg <- adegpar()
-    on.exit(adegpar(oldparamadeg))
+    oldmodified <- get("padegraphic.modified", envir = .ADEgEnv)
+    on.exit(.restoreAdegPar(oldparamadeg, oldmodified))
     adegtot <- adegpar(object@adeg.par)
     
     if(object@data$storeData)
@@ -36,11 +37,11 @@ setMethod(
     else
       z <- eval(object@data$z, envir = sys.frame(object@data$frame))
     
-    if(is.null(object@adeg.par$ppoints$alpha))
+    if(.isUnsetAdegPar(object@adeg.par, "ppoints.alpha", oldmodified))
       adegtot$ppoints$alpha <- 0.9
-    if(is.null(object@adeg.par$ppoints$cex))
+    if(.isUnsetAdegPar(object@adeg.par, "ppoints.cex", oldmodified))
       adegtot$ppoints$cex <- 1
-    if(is.null(object@adeg.par$porigin$include) & (any(names(object@g.args) %in% c("Sp", "nbobject"))))
+    if(.isUnsetAdegPar(object@adeg.par, "porigin.include", oldmodified) & (any(names(object@g.args) %in% c("Sp", "nbobject"))))
       adegtot$porigin$include <- FALSE
     
     if(is.null(object@g.args$breaks))
@@ -60,7 +61,7 @@ setMethod(
         object@g.args$centerpar <- default
     }
     
-    if(is.null(object@adeg.par$psub$position))
+    if(.isUnsetAdegPar(object@adeg.par, "psub.position", oldmodified))
       adegtot$psub$position <- "topleft"
     
     ## setting colors
