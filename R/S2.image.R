@@ -27,7 +27,8 @@ setMethod(
     
     ## pre-management of graphics parameters      
     oldparamadeg <- adegpar()
-    on.exit(adegpar(oldparamadeg))
+    oldmodified <- get("padegraphic.modified", envir = .ADEgEnv)
+    on.exit(.restoreAdegPar(oldparamadeg, oldmodified))
     adegtot <- adegpar(object@adeg.par)
     
     if(object@data$storeData) {
@@ -40,7 +41,7 @@ setMethod(
     
     ## change default for some parameters
     object@g.args$gridsize <- rep(object@g.args$gridsize, length.out = 2)
-    if(is.null(object@adeg.par$porigin$include) & (any(names(object@g.args) %in% c("Sp", "nbobject", "outsideLimits"))))
+    if(.isUnsetAdegPar(object@adeg.par, "porigin.include", oldmodified) & (any(names(object@g.args) %in% c("Sp", "nbobject", "outsideLimits"))))
       adegtot$porigin$include <- FALSE
     
     if(is.null(object@g.args$breaks))
@@ -57,7 +58,7 @@ setMethod(
             stop(paste("not enough colors defined, at least ", (n - 1), " colors expected", sep = ""), call. = FALSE)
         adegtot$ppoints$col <- object@g.args$col[1:(n - 1)]  ## color given by the user
     } else {
-        if(is.null(object@adeg.par$ppoints$col))
+        if(.isUnsetAdegPar(object@adeg.par, "ppoints.col", oldmodified))
             adegtot$ppoints$col <- adegtot$ppalette$quanti(n - 1)
     }
 

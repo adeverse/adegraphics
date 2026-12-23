@@ -1,6 +1,7 @@
 s.Spatial <- function(spObj, col = TRUE, nclass = 5, scale = TRUE, plot = TRUE, storeData = TRUE, pos = -1, ...) {
     oldparamadeg <- adegpar()
-    on.exit(adegpar(oldparamadeg))
+    oldmodified <- get("padegraphic.modified", envir = .ADEgEnv)
+    on.exit(.restoreAdegPar(oldparamadeg, oldmodified))
     sortparameters <- sortparamADEg(...)
     adegtot <- adegpar(sortparameters$adepar)
     
@@ -18,10 +19,18 @@ s.Spatial <- function(spObj, col = TRUE, nclass = 5, scale = TRUE, plot = TRUE, 
     points.or.poly <- ifelse(length(grep("Poly", class(spObj))) > 0, "poly", "points")
     
     ## default values for parameters
-    defaultpar <- list(pgrid = list(draw = FALSE), porigin = list(include = FALSE), 
-        plegend = list(drawKey = ifelse(nvar == 1, TRUE, FALSE)), psub = list(position = "topleft"))
+    defaultpar <- list()
+    if(!("pgrid.draw" %in% oldmodified))
+        defaultpar$pgrid <- list(draw = FALSE)
+    if(!("porigin.include" %in% oldmodified))
+        defaultpar$porigin <- list(include = FALSE)
+    if(!("plegend.drawKey" %in% oldmodified))
+        defaultpar$plegend <- list(drawKey = ifelse(nvar == 1, TRUE, FALSE))
+    if(!("psub.position" %in% oldmodified))
+        defaultpar$psub <- list(position = "topleft")
     
-    sortparameters$adepar <- modifyList(defaultpar, sortparameters$adepar, keep.null = TRUE)
+    if(length(defaultpar))
+        sortparameters$adepar <- modifyList(defaultpar, sortparameters$adepar, keep.null = TRUE)
     
     ## limits management 
     limsSp <- bbox(spObj)
@@ -42,7 +51,8 @@ s.Spatial <- function(spObj, col = TRUE, nclass = 5, scale = TRUE, plot = TRUE, 
         }
         
         sortparameters$adepar$pSp$col <- colnew
-        sortparameters$adepar$ppoint$cex <- 0
+        if(.isUnsetAdegPar(sortparameters$adepar, "ppoints.cex", oldmodified))
+            sortparameters$adepar$ppoints$cex <- 0
         ## create map
         if(points.or.poly == "points")
             object <- do.call("s.label", c(list(dfxy = xy.spObj, plot = FALSE, storeData = storeData, pos = pos - 2), 
@@ -54,7 +64,9 @@ s.Spatial <- function(spObj, col = TRUE, nclass = 5, scale = TRUE, plot = TRUE, 
     } else if(nvar > 0) {
         listGraph <- list()
         for(i in 1:nvar) {
-            defaultpar <- list(psub = list(text = names(spObj)[i]), plabels = list(cex = 0))
+            defaultpar <- list(psub = list(text = names(spObj)[i]))
+            if(!("plabels.cex" %in% oldmodified))
+                defaultpar$plabels <- list(cex = 0)
             adepar.i <- modifyList(defaultpar, sortparameters$adepar, keep.null = TRUE)
             
             if(points.or.poly == "points" & is.numeric(spObj@data[, i])){
@@ -67,7 +79,8 @@ s.Spatial <- function(spObj, col = TRUE, nclass = 5, scale = TRUE, plot = TRUE, 
             } else if(points.or.poly == "points" & is.factor(spObj@data[, i])) {
                 if(is.logical(col))
                     colnew <- adegtot$ppalette$quali(nlevels(as.factor(spObj@data[, i])))
-                adepar.i <- modifyList(list(ppoints = list(cex = 2)), adepar.i , keep.null = TRUE)
+                if(.isUnsetAdegPar(adepar.i, "ppoints.cex", oldmodified))
+                    adepar.i <- modifyList(list(ppoints = list(cex = 2)), adepar.i, keep.null = TRUE)
                 listGraph <- c(listGraph, do.call("s.class", c(list(dfxy = xy.spObj, starSize = 0, ellipseSize = 0, fac = spObj@data[, i], plot = FALSE, 
                     col = colnew, storeData = storeData, pos = pos - 2), adepar.i, sortparameters$trellis, sortparameters$g.args, sortparameters$rest)))
             } else {
@@ -84,7 +97,8 @@ s.Spatial <- function(spObj, col = TRUE, nclass = 5, scale = TRUE, plot = TRUE, 
                     colnew <- col
                 }
                 adepar.i$pSp$col <- colnew
-                adepar.i$ppoint$cex <- 0
+                if(.isUnsetAdegPar(adepar.i, "ppoints.cex", oldmodified))
+                    adepar.i$ppoints$cex <- 0
                 
                 ## create map
                 listGraph <- c(listGraph, do.call("s.label", c(list(dfxy = xy.spObj, Sp = substitute(spObj[,i]), plot = FALSE, storeData = storeData, pos = pos - 2), adepar.i, sortparameters$trellis, sortparameters$g.args, sortparameters$rest)))

@@ -92,3 +92,110 @@ sexcol <- ifelse(sex == "M", "blue", "red")
 measures <- pturtles[, 1:3]
 pca1 <- ade4::dudi.pca(measures, scann = FALSE, nf = 3)
 g5 <- scatter(pca1, row.plabel.cex = 0, col.plabel.cex = c(1, 2, 3), posieig = "none", col.plabel.col = c("red", "blue", "green"))
+
+## global adegpar in functions with default graphical parameters
+op <- adegpar()
+data(rpjdl, package = "ade4")
+fau.coa <- ade4::dudi.coa(rpjdl$fau, scan = FALSE, nf = 3)
+
+adegpar(ppoints.cex = 2, ppoints.alpha = 0.5, psub.position = "topright")
+g_val <- s.value(fau.coa$li, fau.coa$li[, 3], plot = FALSE)
+stopifnot(
+  identical(g_val@adeg.par$ppoints$cex, 2),
+  identical(g_val@adeg.par$ppoints$alpha, 0.5),
+  identical(g_val@adeg.par$psub$position, "topright")
+)
+
+g_val_multi <- s.value(fau.coa$li, fau.coa$li[, 1:2], plot = FALSE)
+stopifnot(
+  identical(g_val_multi[[1]]@adeg.par$ppoints$cex, 2),
+  identical(g_val_multi[[1]]@adeg.par$psub$position, "topright"),
+  identical(g_val_multi[[2]]@adeg.par$ppoints$cex, 2),
+  identical(g_val_multi[[2]]@adeg.par$psub$position, "topright")
+)
+
+g_val_local <- s.value(fau.coa$li, fau.coa$li[, 3], ppoints.cex = 0.5, plot = FALSE)
+stopifnot(identical(g_val_local@adeg.par$ppoints$cex, 0.5))
+stopifnot(identical(adegpar()$ppoints$cex, 2))
+
+g_val_upd <- update(g_val, psub.text = "updated", plot = FALSE)
+stopifnot(
+  identical(g_val_upd@adeg.par$ppoints$cex, 2),
+  identical(g_val_upd@adeg.par$ppoints$alpha, 0.5),
+  identical(g_val_upd@adeg.par$psub$position, "topright")
+)
+
+g_arr <- s.arrow(fau.coa$li[1:10, 1:2], plot = FALSE)
+stopifnot(identical(g_arr@adeg.par$ppoints$cex, 2))
+
+g_cor <- s.corcircle(fau.coa$co[1:10, 1:2], plot = FALSE)
+stopifnot(identical(g_cor@adeg.par$ppoints$cex, 2))
+
+g_tval <- table.value(matrix(1:9, 3, 3), plot = FALSE)
+stopifnot(
+  identical(g_tval@adeg.par$ppoints$cex, 2),
+  identical(g_tval@adeg.par$ppoints$alpha, 0.5)
+)
+
+adegpar(op)
+g_val_restored <- s.value(fau.coa$li, fau.coa$li[, 3], plot = FALSE)
+stopifnot(
+  identical(g_val_restored@adeg.par$ppoints$cex, 1),
+  identical(g_val_restored@adeg.par$ppoints$alpha, 0.9),
+  identical(g_val_restored@adeg.par$psub$position, "topleft")
+)
+
+## setting global parameter explicitly to package default still overrides function default
+adegpar(ppoints.alpha = 1, pgrid.draw = TRUE, plegend.drawKey = TRUE, plabels.boxes.draw = TRUE, plabels.cex = 1)
+g_val_opaque <- s.value(fau.coa$li, fau.coa$li[, 3], plot = FALSE)
+g_timg <- table.image(matrix(1:9, 3, 3), plot = FALSE)
+g_cls <- s.class(fau.coa$li[1:10, 1:2], factor(rep(c("A", "B"), 5)), plot = FALSE)
+g_bar <- s1d.barchart(1:5, plot = FALSE)
+g_dens <- s.density(fau.coa$li[1:20, 1:2], plot = FALSE)
+stopifnot(
+  identical(g_val_opaque@adeg.par$ppoints$alpha, 1),
+  identical(g_timg@adeg.par$pgrid$draw, TRUE),
+  identical(g_cls@adeg.par$plegend$drawKey, TRUE),
+  identical(g_bar@adeg.par$plabels$boxes$draw, TRUE),
+  identical(g_dens@adeg.par$plabels$cex, 1)
+)
+
+adegpar(op)
+g_timg_def <- table.image(matrix(1:9, 3, 3), plot = FALSE)
+g_cls_def <- s.class(fau.coa$li[1:10, 1:2], factor(rep(c("A", "B"), 5)), plot = FALSE)
+g_bar_def <- s1d.barchart(1:5, plot = FALSE)
+g_dens_def <- s.density(fau.coa$li[1:20, 1:2], plot = FALSE)
+stopifnot(
+  identical(g_timg_def@adeg.par$pgrid$draw, FALSE),
+  identical(g_cls_def@adeg.par$plegend$drawKey, FALSE),
+  identical(g_bar_def@adeg.par$plabels$boxes$draw, FALSE),
+  identical(g_dens_def@adeg.par$plabels$cex, 0)
+)
+
+adegpar(parrows.angle = 30, parrows.ends = "first", plabels.srt = 45, pgrid.col = "red", pgrid.lwd = 2)
+g_int <- s1d.interval(1:5, 2:6, method = "bars", plot = FALSE)
+g_bar2 <- s1d.barchart(1:5, plot = FALSE)
+g_timg2 <- table.image(matrix(1:9, 3, 3), plot = FALSE)
+stopifnot(
+  identical(g_int@adeg.par$parrows$angle, 30),
+  identical(g_int@adeg.par$parrows$ends, "first"),
+  identical(g_bar2@adeg.par$plabels$srt, 45),
+  identical(g_timg2@adeg.par$pgrid$col, "red"),
+  identical(g_timg2@adeg.par$pgrid$lwd, 2)
+)
+
+adegpar(op)
+adegpar(pgrid.draw = TRUE, porigin.include = TRUE, psub.position = "topright")
+g_sp <- s.Spatial(elec88$Spatial, plot = FALSE)
+stopifnot(
+  identical(g_sp@adeg.par$pgrid$draw, TRUE),
+  identical(g_sp@adeg.par$porigin$include, TRUE),
+  identical(g_sp@adeg.par$psub$position, "topright")
+)
+adegpar(op)
+g_sp_def <- s.Spatial(elec88$Spatial, plot = FALSE)
+stopifnot(
+  identical(g_sp_def@adeg.par$pgrid$draw, FALSE),
+  identical(g_sp_def@adeg.par$porigin$include, FALSE),
+  identical(g_sp_def@adeg.par$psub$position, "topleft")
+)

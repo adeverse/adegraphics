@@ -241,15 +241,17 @@ adegpar <- function(...) {
                   names(result)[length(result)] <- names(patternlist[idx])
                 }
                 if(length(ok$assigni)) {
-                  assigni <- c(assigni, list(ok$assigni))
-                  names(assigni)[length(assigni)] <- names(patternlist[idx])
+                  tmp <- list(ok$assigni)
+                  names(tmp) <- names(patternlist[idx])
+                  assigni <- modifyList(assigni, tmp, keep.null = TRUE)
                 }
               } else {
                 ## if not a list, then a value to assign
                 if(is.list(patternlist[[idx]]))
                   stop(paste("be careful, intent to replace in adegraphics parameters: ", names(patternlist[idx]), " by a single value element", sep = ""), call. = FALSE)
-                assigni <- c(assigni, list(userlist[[i]]))
-                names(assigni)[length(assigni)] <- names(patternlist[idx])
+                tmp <- list(userlist[[i]])
+                names(tmp) <- names(patternlist[idx])
+                assigni <- modifyList(assigni, tmp, keep.null = TRUE)
               }
             }
           }
@@ -267,7 +269,60 @@ adegpar <- function(...) {
   if(length(switchi$assign)) {
     padegr <- modifyList(padegr, switchi$assign, keep.null = TRUE)
     assign("padegraphic", padegr, envir = .ADEgEnv)
+    default_par <- get("padegraphic.default", envir = .ADEgEnv)
+    is_full_restore <- (length(argu) == length(default_par)) && identical(names(argu), names(default_par))
+    if(is_full_restore) {
+      all_paths <- .getLeafPaths(default_par)
+      modified <- all_paths[!vapply(all_paths, function(p) {
+        parts <- strsplit(p, ".", fixed = TRUE)[[1L]]
+        identical(.getByPath(padegr, parts), .getByPath(default_par, parts))
+      }, logical(1L))]
+    } else {
+      modified <- union(get("padegraphic.modified", envir = .ADEgEnv), .getLeafPaths(switchi$assign))
+    }
+    assign("padegraphic.modified", modified, envir = .ADEgEnv)
     return(invisible(padegr)) ## must be improve : avoid two calls to padegraphic
   }
   return(switchi$result)  
+}
+
+
+.getLeafPaths <- function(x, prefix = "") {
+  ## return canonical dot-separated paths for leaf parameters in a nested list
+  paths <- character(0L)
+  nms <- names(x)
+  for(i in seq_along(x)) {
+    key <- if(nzchar(prefix)) paste(prefix, nms[i], sep = ".") else nms[i]
+    if(is.list(x[[i]]))
+      paths <- c(paths, .getLeafPaths(x[[i]], key))
+    else
+      paths <- c(paths, key)
+  }
+  return(unique(paths))
+}
+
+
+.getByPath <- function(x, parts) {
+  ## traverse a nested list by character path components
+  cur <- x
+  for(p in parts) {
+    if(!is.list(cur) || is.null(cur[[p]]))
+      return(NULL)
+    cur <- cur[[p]]
+  }
+  return(cur)
+}
+
+
+.isUnsetAdegPar <- function(adeg_par, key, modified) {
+  ## TRUE when parameter was not passed in call and not modified via adegpar()
+  parts <- strsplit(key, ".", fixed = TRUE)[[1L]]
+  is.null(.getByPath(adeg_par, parts)) && !(key %in% modified)
+}
+
+
+.restoreAdegPar <- function(oldparam, oldmodified) {
+  ## restore both global parameter values and modified-key tracking
+  adegpar(oldparam)
+  assign("padegraphic.modified", oldmodified, envir = .ADEgEnv)
 }

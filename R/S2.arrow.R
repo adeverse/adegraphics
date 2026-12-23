@@ -26,13 +26,14 @@ setMethod(
     
     ## pre-management of graphics parameters      
     oldparamadeg <- adegpar()
-    on.exit(adegpar(oldparamadeg))
+    oldmodified <- get("padegraphic.modified", envir = .ADEgEnv)
+    on.exit(.restoreAdegPar(oldparamadeg, oldmodified))
     adegtot <- adegpar(object@adeg.par)
     
     ## change default for some parameters
-    if(is.null(object@adeg.par$ppoints$cex))
+    if(.isUnsetAdegPar(object@adeg.par, "ppoints.cex", oldmodified))
       adegtot$ppoints$cex <- 0
-    if(is.null(object@adeg.par$porigin$include) & (any(names(object@g.args) %in% c("Sp", "nbobject"))))
+    if(.isUnsetAdegPar(object@adeg.par, "porigin.include", oldmodified) & (any(names(object@g.args) %in% c("Sp", "nbobject"))))
       adegtot$porigin$include <- FALSE
     
     ## object modification before calling inherited method

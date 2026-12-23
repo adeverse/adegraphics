@@ -23,7 +23,8 @@ setMethod(
     
     ## pre-management of graphics parameters      
     oldparamadeg <- adegpar()
-    on.exit(adegpar(oldparamadeg))
+    oldmodified <- get("padegraphic.modified", envir = .ADEgEnv)
+    on.exit(.restoreAdegPar(oldparamadeg, oldmodified))
     adegtot <- adegpar(object@adeg.par)
     
     if(object@data$storeData) {
@@ -38,9 +39,9 @@ setMethod(
     ## change default for some parameters
     adegtot$p1d$rug$draw <- FALSE
     if(object@g.args$method == "bars") {
-      if(is.null(object@adeg.par$parrows$ends))
+      if(.isUnsetAdegPar(object@adeg.par, "parrows.ends", oldmodified))
         adegtot$parrows$ends <- "both"
-      if(is.null(object@adeg.par$parrows$angle))
+      if(.isUnsetAdegPar(object@adeg.par, "parrows.angle", oldmodified))
         adegtot$parrows$angle <- 90    
     }     
     
